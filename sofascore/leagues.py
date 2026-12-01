@@ -1,7 +1,8 @@
 """The Sofascore tournaments we collect (BAS-227): AO-priced, betsapi-primary canonical leagues, plus
 Pro B Germany and the Baltic women's league, which no other source serves any more, plus the leagues
 where Sofascore has player box scores and RealGM, Flashscore and Basketball API have no stats, plus
-AO-priced leagues that Flashscore and Basketball API don't cover (French NM1, BAS-615).
+AO-priced leagues that Flashscore and Basketball API don't cover (French NM1, BAS-615; 12 more that only
+BetsAPI or no source covers, BAS-632).
 
 Club competitions only: no national-team contests and no 3x3.
 
@@ -136,6 +137,21 @@ LEAGUES: tuple[SofascoreLeague, ...] = (
     SofascoreLeague(13488, BASKETBALL, 512, "NBL1, Women"),
     # BAS-615: AO prices it, no Flashscore or Basketball API coverage.
     SofascoreLeague(29034, BASKETBALL, 977, "Nationale 1"),
+    # BAS-632: AO-priced, covered only by BetsAPI or by no source. The canonical ids of LSB, the two
+    # Paulista women's tournaments, ARDU U19 and the Arab championship are best guesses until the
+    # realgm_db pairing checks the collected games.
+    SofascoreLeague(16764, BASKETBALL, 804, "SuperLiga"),
+    SofascoreLeague(37280, BASKETBALL, 804, "LSB"),
+    SofascoreLeague(35194, BASKETBALL, 1146, "CN2 Basquetebol"),
+    SofascoreLeague(33068, BASKETBALL, 1027, "Tercera FEB"),
+    SofascoreLeague(32057, BASKETBALL, 1217, "La Liga Federal"),
+    SofascoreLeague(30408, BASKETBALL, 1026, "U20 Paulista"),
+    SofascoreLeague(25674, BASKETBALL, 1138, "Paulista, Feminino"),
+    SofascoreLeague(28272, BASKETBALL, 1045, "Paulista Divisão Especial, Women"),
+    SofascoreLeague(32464, BASKETBALL, 1156, "ARDU Juniorska Liga U19"),
+    SofascoreLeague(29679, BASKETBALL, 1060, "LNBF"),
+    SofascoreLeague(28166, BASKETBALL, 1625, "Arab Basketball Championship"),
+    SofascoreLeague(31207, BASKETBALL, 712, "Estonian Cup"),
 )
 
 BY_TID: dict[int, SofascoreLeague] = {league.tid: league for league in LEAGUES}
