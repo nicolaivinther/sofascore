@@ -171,6 +171,7 @@ LEAGUES: tuple[SofascoreLeague, ...] = (
     SofascoreLeague(22587, BASKETBALL, 1054, "LDB"),
     SofascoreLeague(23520, BASKETBALL, 1058, "CBI U23 Feminino"),
     SofascoreLeague(31841, BASKETBALL, 1711, "National League Cup"),
+    SofascoreLeague(25011, BASKETBALL, 972, "Kup BiH"),
     # BAS-656: national-team tournaments where Sofascore adds box scores or games canonical lacks.
     SofascoreLeague(10461, BASKETBALL, 701, "World Cup Qualification Americas"),
     SofascoreLeague(10460, BASKETBALL, 701, "World Cup Qualification Africa"),
