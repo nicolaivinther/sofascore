@@ -2,9 +2,10 @@
 Pro B Germany and the Baltic women's league, which no other source serves any more, plus the leagues
 where Sofascore has player box scores and RealGM, Flashscore and Basketball API have no stats, plus
 AO-priced leagues that Flashscore and Basketball API don't cover (French NM1, BAS-615; 12 more that only
-BetsAPI or no source covers, BAS-632).
+BetsAPI or no source covers, BAS-632), plus AO-priced tournaments where Sofascore adds player stats
+canonical lacks or replaces BetsAPI as the only source, national-team contests included (BAS-656).
 
-Club competitions only: no national-team contests and no 3x3.
+No 3x3. The BAS-656 additions also leave out USA leagues, youth U16 and younger, and friendlies.
 
 Each entry is a Sofascore unique tournament id, its sport and the canonical league it covers. The
 canonical id is a pointer for the later mapping (BAS-350); the collector writes nothing outside the
@@ -31,7 +32,7 @@ LEAGUES: tuple[SofascoreLeague, ...] = (
     SofascoreLeague(21307, BASKETBALL, 1144, "Liga Argentina"),
     SofascoreLeague(37703, BASKETBALL, 1147, "Liga Femenina Challenge, Women"),
     SofascoreLeague(23420, BASKETBALL, 1145, "CN1 Basquetebol"),
-    SofascoreLeague(38527, BASKETBALL, 1076, "NBL, Division One Men"),
+    SofascoreLeague(38527, BASKETBALL, 1064, "NBL, Division One Men"),
     SofascoreLeague(30074, BASKETBALL, 1148, "Campeonato Nacional da 1ª Divisao Feminina"),
     SofascoreLeague(17343, BASKETBALL, 1020, "El Salvador LMB"),
     SofascoreLeague(29056, BASKETBALL, 1024, "NLB"),
@@ -137,21 +138,67 @@ LEAGUES: tuple[SofascoreLeague, ...] = (
     SofascoreLeague(13488, BASKETBALL, 512, "NBL1, Women"),
     # BAS-615: AO prices it, no Flashscore or Basketball API coverage.
     SofascoreLeague(29034, BASKETBALL, 977, "Nationale 1"),
-    # BAS-632: AO-priced, covered only by BetsAPI or by no source. The canonical ids of LSB, the two
-    # Paulista women's tournaments, ARDU U19 and the Arab championship are best guesses until the
-    # realgm_db pairing checks the collected games.
+    # BAS-632: AO-priced, covered only by BetsAPI or by no source. realgm_db paired them (BAS-657).
     SofascoreLeague(16764, BASKETBALL, 804, "SuperLiga"),
     SofascoreLeague(37280, BASKETBALL, 804, "LSB"),
     SofascoreLeague(35194, BASKETBALL, 1146, "CN2 Basquetebol"),
     SofascoreLeague(33068, BASKETBALL, 1027, "Tercera FEB"),
     SofascoreLeague(32057, BASKETBALL, 1217, "La Liga Federal"),
     SofascoreLeague(30408, BASKETBALL, 1026, "U20 Paulista"),
-    SofascoreLeague(25674, BASKETBALL, 1138, "Paulista, Feminino"),
+    SofascoreLeague(25674, BASKETBALL, 1045, "Paulista, Feminino"),
     SofascoreLeague(28272, BASKETBALL, 1045, "Paulista Divisão Especial, Women"),
     SofascoreLeague(32464, BASKETBALL, 1156, "ARDU Juniorska Liga U19"),
     SofascoreLeague(29679, BASKETBALL, 1060, "LNBF"),
-    SofascoreLeague(28166, BASKETBALL, 1625, "Arab Basketball Championship"),
     SofascoreLeague(31207, BASKETBALL, 712, "Estonian Cup"),
+    # BAS-656: AO-priced; Sofascore adds player stats canonical lacks (box scores for under half the
+    # games), national-team contests included.
+    SofascoreLeague(25304, BASKETBALL, 836, "Champions League Asia East"),
+    SofascoreLeague(893, BASKETBALL, 676, "U20 FIBA EuroBasket Div. A"),
+    SofascoreLeague(894, BASKETBALL, 754, "U20 FIBA EuroBasket Div. B"),
+    SofascoreLeague(888, BASKETBALL, 742, "U20 FIBA EuroBasket Div. A Women"),
+    SofascoreLeague(891, BASKETBALL, 840, "U20 FIBA EuroBasket Div. B Women"),
+    SofascoreLeague(22812, BASKETBALL, 778, "FIBA European Championship for Small Countries"),
+    SofascoreLeague(22813, BASKETBALL, 551, "FIBA Women's European Championship for Small Countries"),
+    SofascoreLeague(943, BASKETBALL, 589, "FIBA Asia Cup"),
+    SofascoreLeague(37114, BASKETBALL, 589, "FIBA Asia Cup 2029 Pre-Qualifiers"),
+    SofascoreLeague(35958, BASKETBALL, 950, "FIBA Women's AmeriCup 2027 Centrobasket Qualifier"),
+    SofascoreLeague(1070, BASKETBALL, 507, "FIBA EuroBasket Women Qual."),
+    SofascoreLeague(30741, BASKETBALL, 616, "Pokal Herrer"),
+    SofascoreLeague(30853, BASKETBALL, 850, "Pokal Kvinder"),
+    SofascoreLeague(31852, BASKETBALL, 1674, "Taça Federação Marsh"),
+    SofascoreLeague(26047, BASKETBALL, 851, "Türkiye Kadınlar Basketbol Ligi"),
+    SofascoreLeague(23799, BASKETBALL, 1107, "CBI U19"),
+    SofascoreLeague(22587, BASKETBALL, 1054, "LDB"),
+    SofascoreLeague(23520, BASKETBALL, 1058, "CBI U23 Feminino"),
+    SofascoreLeague(31841, BASKETBALL, 1711, "National League Cup"),
+    SofascoreLeague(25011, BASKETBALL, 972, "Kup BiH"),
+    SofascoreLeague(25483, BASKETBALL, 2121, "Rapid League"),
+    # BAS-656: national-team tournaments where Sofascore adds box scores or games canonical lacks.
+    SofascoreLeague(10461, BASKETBALL, 701, "World Cup Qualification Americas"),
+    SofascoreLeague(10460, BASKETBALL, 701, "World Cup Qualification Africa"),
+    SofascoreLeague(10486, BASKETBALL, 701, "World Cup Qualification Asia & Oceania"),
+    SofascoreLeague(931, BASKETBALL, 714, "AfroBasket"),
+    SofascoreLeague(22040, BASKETBALL, 714, "AfroBasket Qualifiers"),
+    SofascoreLeague(2143, BASKETBALL, 744, "AfroBasket Women"),
+    SofascoreLeague(24866, BASKETBALL, 1653, "Women's AfroBasket Qualifiers"),
+    SofascoreLeague(681, BASKETBALL, 463, "AmeriCup"),
+    SofascoreLeague(14711, BASKETBALL, 463, "AmeriCup Qualification"),
+    SofascoreLeague(730, BASKETBALL, 521, "Women's AmeriCup"),
+    SofascoreLeague(14237, BASKETBALL, 717, "Asia Cup Women"),
+    SofascoreLeague(14712, BASKETBALL, 589, "Asia Cup Qualification"),
+    SofascoreLeague(887, BASKETBALL, 442, "U19 World Cup"),
+    SofascoreLeague(897, BASKETBALL, 688, "U19 World Cup Women"),
+    SofascoreLeague(27538, BASKETBALL, 1655, "Women's Asia Cup Division B"),
+    SofascoreLeague(40749, BASKETBALL, 1654, "Women's Asia Cup Division B GBA Qualifiers"),
+    SofascoreLeague(40751, BASKETBALL, 1654, "Women's Asia Cup Division B SABA Qualifiers"),
+    # William Jones Cup: canonical already holds its events (realgm_db LEAGUE_PAIRS 22861 -> 1094).
+    SofascoreLeague(22861, BASKETBALL, 1094, "William Jones Cup"),
+    # BAS-656: leagues only BetsAPI covers; Sofascore becomes their trusted source.
+    SofascoreLeague(28266, BASKETBALL, 1280, "Paulista Divisão Especial A-1"),
+    SofascoreLeague(25009, BASKETBALL, 1161, "MOS Cup"),
+    SofascoreLeague(29513, BASKETBALL, 1717, "Super Cup, Women"),
+    SofascoreLeague(13683, BASKETBALL, 468, "Thailand Basketball League"),
+    SofascoreLeague(31299, BASKETBALL, 1163, "Amapaense"),
 )
 
 BY_TID: dict[int, SofascoreLeague] = {league.tid: league for league in LEAGUES}
