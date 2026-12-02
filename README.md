@@ -5,8 +5,8 @@ Flashscore and Basketball API don't cover: tournaments, seasons, teams, players,
 the full published schedule), team and player match stats, and standings. Stored in the
 `basketball_stats` Postgres DB in `sofascore_*` tables; `realgm_db` maps them onto canonical later.
 
-The tournaments collected are in [`sofascore/leagues.py`](sofascore/leagues.py) (118 basketball leagues
-today; the list and how it was chosen: BAS-227, BAS-615, BAS-632).
+The tournaments collected are in [`sofascore/leagues.py`](sofascore/leagues.py) (141 basketball tournaments
+today; the list and how it was chosen: BAS-227, BAS-615, BAS-632, BAS-656).
 
 ## How it works
 
