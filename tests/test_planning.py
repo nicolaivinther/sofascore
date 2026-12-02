@@ -105,12 +105,14 @@ def test_refresh_steps_then_freeze():
 
 
 def test_league_list():
-    assert len(LEAGUES) == 141 and len(BY_TID) == 141
+    assert len(LEAGUES) == 170 and len(BY_TID) == 170
     assert {lg.sport for lg in LEAGUES} == {BASKETBALL}
     assert all(lg.sport.sofascore_sport for lg in LEAGUES)
     assert 28754 not in BY_TID and BY_TID[14251].canonical_league_id == 1143
     assert BY_TID[29034].canonical_league_id == 977  # French NM1 (BAS-615)
     assert BY_TID[25674].canonical_league_id == 1045 and 28166 not in BY_TID  # BAS-656 fixes
     assert BY_TID[28266].canonical_league_id == 1280 and BY_TID[1070].canonical_league_id == 507
+    assert BY_TID[38527].canonical_league_id == 1064 and BY_TID[22861].canonical_league_id == 1094
+    assert BY_TID[441].canonical_league_id == 701 and BY_TID[659].canonical_league_id == 507
     assert BY_TID[33068].canonical_league_id == 1027  # Tercera FEB (BAS-632)
     assert BY_TID[16764].canonical_league_id == BY_TID[37280].canonical_league_id == 804  # Venezuela
