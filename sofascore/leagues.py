@@ -5,7 +5,7 @@ AO-priced leagues that Flashscore and Basketball API don't cover (French NM1, BA
 BetsAPI or no source covers, BAS-632), plus AO-priced tournaments where Sofascore adds player stats
 canonical lacks or replaces BetsAPI as the only source, national-team contests included (BAS-656).
 
-No 3x3, no USA leagues, no youth U16 and younger, no friendlies.
+No 3x3. The BAS-656 additions also leave out USA leagues, youth U16 and younger, and friendlies.
 
 Each entry is a Sofascore unique tournament id, its sport and the canonical league it covers. The
 canonical id is a pointer for the later mapping (BAS-350); the collector writes nothing outside the
