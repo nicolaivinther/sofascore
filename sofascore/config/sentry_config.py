@@ -1,4 +1,6 @@
-"""Sentry error monitoring: logger.error() and above are reported once setup_sentry() has run."""
+"""Sentry: logger.error() and above become error events, warnings go to Sentry Logs, once
+setup_sentry() has run.
+"""
 
 import logging
 import os
@@ -17,7 +19,12 @@ def setup_sentry() -> bool:
     sentry_sdk.init(
         dsn=dsn,
         environment=os.environ.get("SENTRY_ENVIRONMENT", "development"),
-        integrations=[LoggingIntegration(level=logging.INFO, event_level=logging.ERROR)],
+        enable_logs=True,
+        integrations=[
+            LoggingIntegration(
+                level=logging.INFO, event_level=logging.ERROR, sentry_logs_level=logging.WARNING
+            )
+        ],
         traces_sample_rate=0.0,
     )
     return True

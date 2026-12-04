@@ -32,6 +32,8 @@
   hour out and carries on (at most 3 times per run); a refusal on the first request after a
   cooldown, or in a cron run, stops the run (exit code 2, Sentry).
 - Twenty failed items in a row stop the run (exit code 3, Sentry) instead of burning the queue.
+- Sentry gets one error a day per kind of stop (`logs/sofascore_alerted_<kind>`) and one per run
+  for items given up after 5 attempts; retries, repeats and other warnings go to Sentry Logs.
 - A daily run that cannot start (another run holds the lock, or a cooldown) exits 4, so the Cron
   Jobs page shows it as failed; a fast run that cannot start exits 0. Either way the next run that
   gets through catches the daily plan up (see Runs).
