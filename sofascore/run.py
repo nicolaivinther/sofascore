@@ -72,6 +72,8 @@ BLOCK_MARKER = "sofascore_blocked_until"
 # a plan older than this means one was skipped, and the next fast run plans it too.
 DAILY_MARKER = "sofascore_daily_planned_at"
 DAILY_CATCH_UP_HOURS = 13.0
+# Holds the local date a stopped run was last reported to Sentry (one marker per kind of stop).
+ALERT_MARKER_PREFIX = "sofascore_alerted_"
 BROWSER_PROFILES = "sofascore_browser_profiles"
 # How long `captcha` waits for the check to pass, and the page it then fetches.
 MANUAL_SOLVE_TIMEOUT_S = 300
@@ -344,6 +346,14 @@ class DailyClock:
         self.marker.write_text((now or datetime.now(UTC)).isoformat(), encoding="utf-8")
 
 
+def _count_failure(stats: WorkStats, item: store.Claimed, exc: Exception, status: str) -> None:
+    """A failed item is a warning; the items given up (``failed``) add up to one error per run."""
+    stats.counts["errors"] += 1
+    if status == "failed":
+        stats.counts["given_up"] += 1
+    logger.warning("%s %s: %s (%s)", item.entity_type, item.entity_key, exc, status)
+
+
 def work(  # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals,too-many-branches
     conn: Any,
     client: SofascoreClient,
@@ -395,15 +405,19 @@ def work(  # pylint: disable=too-many-arguments,too-many-positional-arguments,to
                 with conn.cursor() as cur2:
                     status = store.fail(cur2, item, f"{type(exc).__name__}: {exc}", MAX_ATTEMPTS)
                 conn.commit()
-                stats.counts["errors"] += 1
-                log = logger.error if status == "failed" else logger.warning
-                log("%s %s: %s (%s)", item.entity_type, item.entity_key, exc, status)
+                _count_failure(stats, item, exc, status)
                 consecutive_errors += 1
                 if consecutive_errors >= MAX_CONSECUTIVE_ERRORS:
                     raise CollectorFailingError(
                         f"{consecutive_errors} items failed in a row; last: {type(exc).__name__}: {exc}"
                     ) from exc
         done += 1
+    if stats.counts["given_up"]:
+        logger.error(
+            "%d queue item(s) given up after %d attempts (status failed, see last_error)",
+            stats.counts["given_up"],
+            MAX_ATTEMPTS,
+        )
     stats.counts["requests"] = client.request_count
     stats.counts["captcha_solves"] = client.solve_count
     stats.counts["browser_requests"] = client.browser_request_count
@@ -526,7 +540,7 @@ def check_by_hand(config: Config, state_dir: Path, dry_run: bool) -> int:
         logger.info("captcha passed; token valid until %s", _utc(token.expires_at))
         response = browser.get(f"{DEFAULT_BASE_URL}{CHECK_PATH}", {CAPTCHA_HEADER: token.value})
     except Exception as exc:  # pylint: disable=broad-except
-        logger.error("captcha check failed: %s", exc)
+        logger.warning("captcha check failed: %s", exc)
         return EXIT_BLOCKED
     finally:
         browser.close()
@@ -541,6 +555,23 @@ def _utc(epoch: float) -> str:
 def _daily_clock(args: argparse.Namespace, state_dir: Path) -> DailyClock | None:
     """Only a plan of every league counts as the daily plan, and only then is one caught up."""
     return DailyClock(state_dir / DAILY_MARKER) if args.tid is None and args.sport is None else None
+
+
+def _report_stop(exc: Exception, command: str, state_dir: Path, kind: str) -> None:
+    """Report a stopped run to Sentry once a day per ``kind``: a lasting block or failure would
+    otherwise send an error from every 30-minute cron run. The exit code still marks each run failed.
+    """
+    marker = state_dir / f"{ALERT_MARKER_PREFIX}{kind}"
+    today = datetime.now().date().isoformat()
+    try:
+        if marker.read_text(encoding="utf-8").strip() == today:
+            logger.warning("%s: already reported to Sentry today", kind)
+            return
+    except OSError:
+        pass
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.write_text(today, encoding="utf-8")
+    sentry_report_error(exc, extra={"job": "sofascore", "command": command})
 
 
 def _skipped(command: str) -> int:
@@ -620,12 +651,12 @@ def main(  # pylint: disable=too-many-return-statements,too-many-locals
         logger.info("%s: %s", args.command, stats.summary())
         return 0
     except SofascoreBlockedError as exc:
-        logger.error("Sofascore is blocking the client: %s", exc)
-        sentry_report_error(exc, extra={"job": "sofascore", "command": args.command})
+        logger.warning("Sofascore is blocking the client: %s", exc)
+        _report_stop(exc, args.command, state_dir, "blocked")
         return EXIT_BLOCKED
     except CollectorFailingError as exc:
-        logger.error("Sofascore run stopped: %s", exc)
-        sentry_report_error(exc, extra={"job": "sofascore", "command": args.command})
+        logger.warning("Sofascore run stopped: %s", exc)
+        _report_stop(exc, args.command, state_dir, "failing")
         return EXIT_FAILING
     finally:
         conn.close()

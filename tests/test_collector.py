@@ -11,6 +11,7 @@ from __future__ import annotations
 import copy
 import fcntl
 import json
+import logging
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -384,6 +385,23 @@ def test_errors_are_retried_then_failed_with_the_reason(conn):
     assert (status, attempts) == ("failed", run.MAX_ATTEMPTS) and "KeyError" in error
 
 
+def test_a_given_up_item_is_one_error_for_the_run_and_retries_are_warnings(conn, caplog, monkeypatch):
+    monkeypatch.setattr(run.logger, "propagate", True)
+    client = FakeClient({"/unique-tournament/264": {"no": "uniqueTournament key"}})
+    _seed(conn, [planning.tournament_item("basketball", 264, 100)])
+    for _ in range(run.MAX_ATTEMPTS - 1):
+        _work(conn, client)
+        _q(conn, "UPDATE sofascore_queue SET refresh_after = NULL RETURNING 1")
+    assert not [r for r in caplog.records if r.levelno >= logging.ERROR]
+    assert "(pending)" in caplog.text
+    caplog.clear()
+    _work(conn, client)
+    errors = [r.getMessage() for r in caplog.records if r.levelno >= logging.ERROR]
+    assert errors == [
+        f"1 queue item(s) given up after {run.MAX_ATTEMPTS} attempts (status failed, see last_error)"
+    ]
+
+
 def test_a_run_of_failures_stops_the_run(conn, monkeypatch):
     monkeypatch.setattr(run, "MAX_CONSECUTIVE_ERRORS", 2)
     bad = {"no": "uniqueTournament key"}
@@ -548,3 +566,19 @@ def test_a_daily_in_a_cooldown_exits_skipped_and_a_fast_run_exits_0(cli):
     assert run.main(["daily"]) == run.EXIT_SKIPPED
     assert run.main(["fast"]) == 0
     assert not (cli / "state" / run.DAILY_MARKER).exists()
+
+
+def test_a_stopped_run_is_reported_to_sentry_once_a_day(cli, monkeypatch, caplog):
+    reported = []
+    monkeypatch.setattr(run.logger, "propagate", True)
+    monkeypatch.setattr(run, "sentry_report_error", lambda exc, extra=None: reported.append(exc))
+    state = cli / "state"
+    blocked, failing = SofascoreBlockedError("403"), run.CollectorFailingError("20 in a row")
+    run._report_stop(blocked, "fast", state, "blocked")  # pylint: disable=protected-access
+    run._report_stop(blocked, "fast", state, "blocked")  # pylint: disable=protected-access
+    run._report_stop(failing, "fast", state, "failing")  # pylint: disable=protected-access
+    assert reported == [blocked, failing]
+    assert "blocked: already reported to Sentry today" in caplog.text
+    (state / f"{run.ALERT_MARKER_PREFIX}blocked").write_text("2000-01-01", encoding="utf-8")
+    run._report_stop(blocked, "fast", state, "blocked")  # pylint: disable=protected-access
+    assert reported == [blocked, failing, blocked]
