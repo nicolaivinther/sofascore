@@ -5,7 +5,8 @@ AO-priced leagues that Flashscore and Basketball API don't cover (French NM1, BA
 BetsAPI or no source covers, BAS-632), plus AO-priced tournaments where Sofascore adds player stats
 canonical lacks or replaces BetsAPI as the only source, national-team contests included (BAS-656).
 
-No 3x3. The BAS-656 additions also leave out USA leagues, youth U16 and younger, and friendlies.
+No 3x3. The BAS-656 additions also leave out USA leagues and youth U16 and younger. Club friendlies
+only where Sofascore has player stats (pre-season tournaments in canonical league 956).
 
 Each entry is a Sofascore unique tournament id, its sport and the canonical league it covers. The
 canonical id is a pointer for the later mapping (BAS-350); the collector writes nothing outside the
@@ -199,6 +200,11 @@ LEAGUES: tuple[SofascoreLeague, ...] = (
     SofascoreLeague(29513, BASKETBALL, 1717, "Super Cup, Women"),
     SofascoreLeague(13683, BASKETBALL, 468, "Thailand Basketball League"),
     SofascoreLeague(31299, BASKETBALL, 1163, "Amapaense"),
+    # BAS-656: pre-season club tournaments with player stats; canonical files them as club friendlies.
+    SofascoreLeague(37348, BASKETBALL, 956, "Pavlos Giannakopoulos Tournament"),
+    SofascoreLeague(29416, BASKETBALL, 956, "payabl Basketball Tournament"),
+    SofascoreLeague(29519, BASKETBALL, 956, "Liburnia Kup"),
+    SofascoreLeague(38095, BASKETBALL, 956, "National League Tournament"),
 )
 
 BY_TID: dict[int, SofascoreLeague] = {league.tid: league for league in LEAGUES}
